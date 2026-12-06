@@ -31,6 +31,8 @@ void print_solution(void) {
     printf("\n");
 }
 
+
+
 bool solve(int col, int row, int carry) {
     if (col == len3) {
         if (carry == 0) {

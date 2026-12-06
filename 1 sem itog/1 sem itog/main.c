@@ -13,6 +13,7 @@ int uniq_letters = 0;
 int val[256];
 bool used[16];
 bool not_zero[256];
+struct timespec start, end;
 
 void reverse_str(char *s) {
     int len = strlen(s);
@@ -81,11 +82,10 @@ bool solve(int n) {
 }
 
 int main(void) {
-    struct timespec start, end;
-    
     if (scanf("%19s %19s %19s", word1, word2, word3) != 3) {
         return 0;
     }
+    
     clock_gettime(CLOCK_MONOTONIC, &start);
     reverse_str(word1);
     reverse_str(word2);
@@ -139,7 +139,7 @@ int main(void) {
 }
 
 /*
-A B C
+A B C 0.000032 0.000075 0.000046 0.000032 0.000040 0.000044
 A A B
 A A A
 A B CD

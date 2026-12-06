@@ -21,6 +21,8 @@
         {
           "target": "1 sem itog",
           "exclusions": [
+            "main.c",
+            "tests.c",
             "upgrade.c",
           ],
         },
