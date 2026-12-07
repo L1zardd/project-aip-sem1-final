@@ -134,27 +134,16 @@ bool run_algorithm(const char *w1, const char *w2, const char *w3) {
 int main(void) {
     // Ваши тесты из комментария
     const char *tests[][3] = {
-        {"A", "B", "C"},
-        {"A", "A", "B"},
-        {"A", "A", "A"},
-        {"A", "B", "CD"},
-        {"AA", "BB", "CDC"},
-        {"ABC", "DEF", "GHIJ"},
-        {"AB", "C", "AB"},
-        {"AB", "CD", "EF"},
-        {"AB", "BA", "CC"},
-        {"ABC", "D", "ABE"},
-        {"A", "BCD", "BEF"},
-        {"a", "b", "c"},
-        {"A", "a", "B"},
-        {"TWO", "TWO", "FOUR"},
-        {"SEND", "MORE", "MONEY"},
-        {"ABC", "D", "EF"},
-        {"A", "B", "CDEF"},
-        {"AA", "AA", "AA"},
-        {"AA", "BB", "CCC"},
-        {"ABCDEFGH", "IJKLMNOP", "QRSTUVW"}
+        {"A", "B", "C"},             // k = 3
+        {"A", "B", "CD"},            // k = 4
+        {"ABC", "D", "ABE"},         // k = 5
+        {"TWO", "TWO", "FOUR"},      // k = 6
+        {"SEND", "MORE", "MONEY"},   // k = 8
+        {"ABC", "DEF", "GHIJ"},      // k = 10
+        {"ABCD", "EFGH", "IJKLM"},   // k = 13
+        {"ABCDE", "FGHIJ", "KLMNO"}  // k = 15
     };
+
 
     int num_tests = sizeof(tests) / sizeof(tests[0]);
     struct timespec start, end;
@@ -175,7 +164,7 @@ int main(void) {
 
         // Выводим результат и среднее время по завершении замеров
         printf("Тест %-2d (%s + %s = %s): ", t + 1, tests[t][0], tests[t][1], tests[t][2]);
-        printf("ср. время = %.6f сек | Ответ: ", total_time / RUNS);
+        printf("ср. время = %.6f сек | Ответ: ", total_time / (RUNS*1000));
         if (found) {
             print_solution();
         } else {
