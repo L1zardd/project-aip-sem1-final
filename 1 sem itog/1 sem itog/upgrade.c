@@ -3,7 +3,6 @@
 #include <string.h>
 #include <time.h>
 
-
 #define MAX_LEN 20
 #define BASE 16
 
@@ -12,6 +11,7 @@ int len1, len2, len3;
 int val[256];
 bool used[BASE];
 bool not_zero[256];
+long long solutions_count = 0;
 
 void reverse_str(char *s) {
     int len = strlen(s);
@@ -31,104 +31,90 @@ void print_solution(void) {
     printf("\n");
 }
 
-
-
-bool solve(int col, int row, int carry) {
+void solve(int col, int row, int carry) {
     if (col == len3) {
         if (carry == 0) {
             print_solution();
-            return true;
+            solutions_count++;
         }
-        return false;
+        return;
     }
 
     if (row == 0) {
         if (col >= len1) {
-            return solve(col, 1, carry);
+            solve(col, 1, carry);
+            return;
         }
         unsigned char ch = (unsigned char)word1[col];
         if (val[ch] != -1) {
-            return solve(col, 1, carry);
+            solve(col, 1, carry);
+            return;
         }
         for (int d = 0; d < BASE; d++) {
             if (used[d]) continue;
             if (d == 0 && not_zero[ch]) continue;
-
             val[ch] = d;
             used[d] = true;
-
-            if (solve(col, 1, carry)) {
-                return true;
-            }
-
+            solve(col, 1, carry);
             val[ch] = -1;
             used[d] = false;
         }
-        return false;
+        return;
     }
 
     if (row == 1) {
         if (col >= len2) {
-            return solve(col, 2, carry);
+            solve(col, 2, carry);
+            return;
         }
         unsigned char ch = (unsigned char)word2[col];
         if (val[ch] != -1) {
-            return solve(col, 2, carry);
+            solve(col, 2, carry);
+            return;
         }
         for (int d = 0; d < BASE; d++) {
             if (used[d]) continue;
             if (d == 0 && not_zero[ch]) continue;
-
             val[ch] = d;
             used[d] = true;
-
-            if (solve(col, 2, carry)) {
-                return true;
-            }
-
+            solve(col, 2, carry);
             val[ch] = -1;
             used[d] = false;
         }
-        return false;
+        return;
     }
-    
+
     int d1 = (col < len1) ? val[(unsigned char)word1[col]] : 0;
     int d2 = (col < len2) ? val[(unsigned char)word2[col]] : 0;
     int sum = d1 + d2 + carry;
     int target = sum % BASE;
     int next_carry = sum / BASE;
-
     unsigned char ch3 = (unsigned char)word3[col];
 
     if (val[ch3] != -1) {
         if (val[ch3] != target) {
-            return false;
+            return;
         }
-        return solve(col + 1, 0, next_carry);
+        solve(col + 1, 0, next_carry);
+        return;
     }
 
-    if (used[target]) return false;
-    if (target == 0 && not_zero[ch3]) return false;
+    if (used[target]) return;
+    if (target == 0 && not_zero[ch3]) return;
 
     val[ch3] = target;
     used[target] = true;
-
-    if (solve(col + 1, 0, next_carry)) {
-        return true;
-    }
-
+    solve(col + 1, 0, next_carry);
     val[ch3] = -1;
     used[target] = false;
-    return false;
 }
 
 int main(void) {
     struct timespec start, end;
-    
-    
     if (scanf("%19s %19s %19s", word1, word2, word3) != 3) {
         return 0;
     }
+
     clock_gettime(CLOCK_MONOTONIC, &start);
 
     reverse_str(word1);
@@ -172,14 +158,17 @@ int main(void) {
     if (len2 > 1) not_zero[(unsigned char)word2[len2 - 1]] = true;
     if (len3 > 1) not_zero[(unsigned char)word3[len3 - 1]] = true;
 
-    if (!solve(0, 0, 0)) {
+    solve(0, 0, 0);
+
+    if (solutions_count == 0) {
         printf("Решений нет\n");
+    } else {
+        printf("Всего решений: %lld\n", solutions_count);
     }
 
     clock_gettime(CLOCK_MONOTONIC, &end);
-
     double time_taken = (end.tv_sec - start.tv_sec) + (end.tv_nsec - start.tv_nsec) / 1e9;
-
     printf("Время выполнения: %f секунд\n", time_taken);
+
     return 0;
 }

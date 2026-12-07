@@ -164,7 +164,7 @@ int main(void) {
 
         // Выводим результат и среднее время по завершении замеров
         printf("Тест %-2d (%s + %s = %s): ", t + 1, tests[t][0], tests[t][1], tests[t][2]);
-        printf("ср. время = %.6f сек | Ответ: ", total_time / (RUNS*1000));
+        printf("ср. время = %.6f сек | Ответ: ", total_time*1000 / (RUNS));
         if (found) {
             print_solution();
         } else {

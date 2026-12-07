@@ -5,7 +5,7 @@
 
 #define MAX_LEN 20
 #define BASE 16
-#define RUNS 1000 // Количество замеров для каждого теста
+#define RUNS 1000
 
 char word1[MAX_LEN], word2[MAX_LEN], word3[MAX_LEN];
 int len1, len2, len3;
@@ -31,19 +31,26 @@ void print_solution(void) {
     printf("\n");
 }
 
-// Убрали print_solution() из рекурсии, чтобы ввод-вывод не искажал замеры
-bool solve(int col, int row, int carry) {
+long long solve(int col, int row, int carry, bool do_print) {
     if (col == len3) {
-        return carry == 0;
+        if (carry == 0) {
+            if (do_print) {
+                print_solution();
+            }
+            return 1;
+        }
+        return 0;
     }
+
+    long long count = 0;
 
     if (row == 0) {
         if (col >= len1) {
-            return solve(col, 1, carry);
+            return solve(col, 1, carry, do_print);
         }
         unsigned char ch = (unsigned char)word1[col];
         if (val[ch] != -1) {
-            return solve(col, 1, carry);
+            return solve(col, 1, carry, do_print);
         }
         for (int d = 0; d < BASE; d++) {
             if (used[d]) continue;
@@ -52,23 +59,21 @@ bool solve(int col, int row, int carry) {
             val[ch] = d;
             used[d] = true;
 
-            if (solve(col, 1, carry)) {
-                return true;
-            }
+            count += solve(col, 1, carry, do_print);
 
             val[ch] = -1;
             used[d] = false;
         }
-        return false;
+        return count;
     }
 
     if (row == 1) {
         if (col >= len2) {
-            return solve(col, 2, carry);
+            return solve(col, 2, carry, do_print);
         }
         unsigned char ch = (unsigned char)word2[col];
         if (val[ch] != -1) {
-            return solve(col, 2, carry);
+            return solve(col, 2, carry, do_print);
         }
         for (int d = 0; d < BASE; d++) {
             if (used[d]) continue;
@@ -77,14 +82,12 @@ bool solve(int col, int row, int carry) {
             val[ch] = d;
             used[d] = true;
 
-            if (solve(col, 2, carry)) {
-                return true;
-            }
+            count += solve(col, 2, carry, do_print);
 
             val[ch] = -1;
             used[d] = false;
         }
-        return false;
+        return count;
     }
     
     int d1 = (col < len1) ? val[(unsigned char)word1[col]] : 0;
@@ -97,33 +100,29 @@ bool solve(int col, int row, int carry) {
 
     if (val[ch3] != -1) {
         if (val[ch3] != target) {
-            return false;
+            return 0;
         }
-        return solve(col + 1, 0, next_carry);
+        return solve(col + 1, 0, next_carry, do_print);
     }
 
-    if (used[target]) return false;
-    if (target == 0 && not_zero[ch3]) return false;
+    if (used[target]) return 0;
+    if (target == 0 && not_zero[ch3]) return 0;
 
     val[ch3] = target;
     used[target] = true;
 
-    if (solve(col + 1, 0, next_carry)) {
-        return true;
-    }
+    count += solve(col + 1, 0, next_carry, do_print);
 
     val[ch3] = -1;
     used[target] = false;
-    return false;
+    return count;
 }
 
-bool run_algorithm(const char *w1, const char *w2, const char *w3) {
-    // 1. Полный сброс состояния перед запуском
+long long run_algorithm(const char *w1, const char *w2, const char *w3, bool do_print) {
     memset(used, 0, sizeof(used));
     memset(not_zero, 0, sizeof(not_zero));
-    memset(val, -1, sizeof(val)); // Заполняем -1 (сработает корректно для int в дополнительном коде)
+    memset(val, -1, sizeof(val));
 
-    // Копируем строки, так как reverse_str меняет их на месте
     strcpy(word1, w1);
     strcpy(word2, w2);
     strcpy(word3, w3);
@@ -138,7 +137,7 @@ bool run_algorithm(const char *w1, const char *w2, const char *w3) {
 
     int max_addend = (len1 > len2) ? len1 : len2;
     if (len3 < max_addend || len3 > max_addend + 1) {
-        return false;
+        return 0;
     }
 
     bool seen[256] = {false};
@@ -153,7 +152,7 @@ bool run_algorithm(const char *w1, const char *w2, const char *w3) {
                 seen[c] = true;
                 uniq_letters++;
                 if (uniq_letters > BASE) {
-                    return false;
+                    return 0;
                 }
             }
         }
@@ -163,47 +162,48 @@ bool run_algorithm(const char *w1, const char *w2, const char *w3) {
     if (len2 > 1) not_zero[(unsigned char)word2[len2 - 1]] = true;
     if (len3 > 1) not_zero[(unsigned char)word3[len3 - 1]] = true;
 
-    return solve(0, 0, 0);
+    return solve(0, 0, 0, do_print);
 }
 
 int main(void) {
     const char *tests[][3] = {
-        {"A", "B", "C"},             // k = 3
-        {"A", "B", "CD"},            // k = 4
-        {"ABC", "D", "ABE"},         // k = 5
-        {"TWO", "TWO", "FOUR"},      // k = 6
-        {"SEND", "MORE", "MONEY"},   // k = 8
-        {"ABC", "DEF", "GHIJ"},      // k = 10
-        {"ABCD", "EFGH", "IJKLM"},   // k = 13
-        {"ABCDE", "FGHIJ", "KLMNO"}  // k = 15
+        {"A", "B", "C"},
+        {"A", "B", "CD"},
+        {"ABC", "D", "ABE"},
+        {"TWO", "TWO", "FOUR"},
+        {"SEND", "MORE", "MONEY"},
+        {"ABC", "DEF", "GHIJ"},
+        {"ABCD", "EFGH", "IJKLM"},
+        {"ABCDE", "FGHIJ", "KLMNO"}
     };
-
 
     int num_tests = sizeof(tests) / sizeof(tests[0]);
     struct timespec start, end;
 
     for (int t = 0; t < num_tests; t++) {
         double total_time = 0.0;
-        bool found = false;
+        long long solutions_count = 0;
 
         for (int r = 0; r < RUNS; r++) {
             clock_gettime(CLOCK_MONOTONIC, &start);
-            found = run_algorithm(tests[t][0], tests[t][1], tests[t][2]);
+            solutions_count = run_algorithm(tests[t][0], tests[t][1], tests[t][2], false);
             clock_gettime(CLOCK_MONOTONIC, &end);
 
             double time_taken = (end.tv_sec - start.tv_sec) + (end.tv_nsec - start.tv_nsec) / 1e9;
             total_time += time_taken;
         }
 
-        printf("Тест %-2d (%s + %s = %s): ", t + 1, tests[t][0], tests[t][1], tests[t][2]);
-        printf("%.10f", total_time / (RUNS*1000));
-        if (found) {
-            print_solution();
+        printf("Тест %-2d (%s + %s = %s): %.10f мс | Решений: %lld\n",
+               t + 1, tests[t][0], tests[t][1], tests[t][2],
+               total_time * 1000 / RUNS, solutions_count);
+
+        if (solutions_count > 0) {
+            run_algorithm(tests[t][0], tests[t][1], tests[t][2], true);
         } else {
             printf("Решений нет\n");
         }
+        printf("\n");
     }
 
     return 0;
 }
-
