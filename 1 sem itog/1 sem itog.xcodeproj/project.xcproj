@@ -18,7 +18,7 @@
         {
           "target": "1 sem itog",
           "inclusions": [
-            "upgrade.c",
+            "upgrade_tests.c",
           ],
         },
       ],

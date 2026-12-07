@@ -22,20 +22,20 @@ void reverse_str(char *s) {
     }
 }
 
-void print_solution(void) {
-    for (int i = len1 - 1; i >= 0; i--) printf("%X", val[(unsigned char)word1[i]]);
-    printf(" + ");
-    for (int i = len2 - 1; i >= 0; i--) printf("%X", val[(unsigned char)word2[i]]);
-    printf(" = ");
-    for (int i = len3 - 1; i >= 0; i--) printf("%X", val[(unsigned char)word3[i]]);
-    printf("\n");
+void print_solution(FILE *out) {
+    for (int i = len1 - 1; i >= 0; i--) fprintf(out, "%X", val[(unsigned char)word1[i]]);
+    fprintf(out, " + ");
+    for (int i = len2 - 1; i >= 0; i--) fprintf(out, "%X", val[(unsigned char)word2[i]]);
+    fprintf(out, " = ");
+    for (int i = len3 - 1; i >= 0; i--) fprintf(out, "%X", val[(unsigned char)word3[i]]);
+    fprintf(out, "\n");
 }
 
-long long solve(int col, int row, int carry, bool do_print) {
+long long solve(int col, int row, int carry, FILE *out) {
     if (col == len3) {
         if (carry == 0) {
-            if (do_print) {
-                print_solution();
+            if (out != NULL) {
+                print_solution(out);
             }
             return 1;
         }
@@ -46,11 +46,11 @@ long long solve(int col, int row, int carry, bool do_print) {
 
     if (row == 0) {
         if (col >= len1) {
-            return solve(col, 1, carry, do_print);
+            return solve(col, 1, carry, out);
         }
         unsigned char ch = (unsigned char)word1[col];
         if (val[ch] != -1) {
-            return solve(col, 1, carry, do_print);
+            return solve(col, 1, carry, out);
         }
         for (int d = 0; d < BASE; d++) {
             if (used[d]) continue;
@@ -59,7 +59,7 @@ long long solve(int col, int row, int carry, bool do_print) {
             val[ch] = d;
             used[d] = true;
 
-            count += solve(col, 1, carry, do_print);
+            count += solve(col, 1, carry, out);
 
             val[ch] = -1;
             used[d] = false;
@@ -69,11 +69,11 @@ long long solve(int col, int row, int carry, bool do_print) {
 
     if (row == 1) {
         if (col >= len2) {
-            return solve(col, 2, carry, do_print);
+            return solve(col, 2, carry, out);
         }
         unsigned char ch = (unsigned char)word2[col];
         if (val[ch] != -1) {
-            return solve(col, 2, carry, do_print);
+            return solve(col, 2, carry, out);
         }
         for (int d = 0; d < BASE; d++) {
             if (used[d]) continue;
@@ -82,7 +82,7 @@ long long solve(int col, int row, int carry, bool do_print) {
             val[ch] = d;
             used[d] = true;
 
-            count += solve(col, 2, carry, do_print);
+            count += solve(col, 2, carry, out);
 
             val[ch] = -1;
             used[d] = false;
@@ -102,7 +102,7 @@ long long solve(int col, int row, int carry, bool do_print) {
         if (val[ch3] != target) {
             return 0;
         }
-        return solve(col + 1, 0, next_carry, do_print);
+        return solve(col + 1, 0, next_carry, out);
     }
 
     if (used[target]) return 0;
@@ -111,14 +111,14 @@ long long solve(int col, int row, int carry, bool do_print) {
     val[ch3] = target;
     used[target] = true;
 
-    count += solve(col + 1, 0, next_carry, do_print);
+    count += solve(col + 1, 0, next_carry, out);
 
     val[ch3] = -1;
     used[target] = false;
     return count;
 }
 
-long long run_algorithm(const char *w1, const char *w2, const char *w3, bool do_print) {
+long long run_algorithm(const char *w1, const char *w2, const char *w3, FILE *out) {
     memset(used, 0, sizeof(used));
     memset(not_zero, 0, sizeof(not_zero));
     memset(val, -1, sizeof(val));
@@ -162,7 +162,7 @@ long long run_algorithm(const char *w1, const char *w2, const char *w3, bool do_
     if (len2 > 1) not_zero[(unsigned char)word2[len2 - 1]] = true;
     if (len3 > 1) not_zero[(unsigned char)word3[len3 - 1]] = true;
 
-    return solve(0, 0, 0, do_print);
+    return solve(0, 0, 0, out);
 }
 
 int main(void) {
@@ -177,6 +177,12 @@ int main(void) {
         {"ABCDE", "FGHIJ", "KLMNO"}
     };
 
+    FILE *out = fopen("solutions.txt", "w");
+    if (out == NULL) {
+        perror("Ошибка открытия файла");
+        return 1;
+    }
+
     int num_tests = sizeof(tests) / sizeof(tests[0]);
     struct timespec start, end;
 
@@ -186,24 +192,29 @@ int main(void) {
 
         for (int r = 0; r < RUNS; r++) {
             clock_gettime(CLOCK_MONOTONIC, &start);
-            solutions_count = run_algorithm(tests[t][0], tests[t][1], tests[t][2], false);
+            solutions_count = run_algorithm(tests[t][0], tests[t][1], tests[t][2], NULL);
             clock_gettime(CLOCK_MONOTONIC, &end);
 
             double time_taken = (end.tv_sec - start.tv_sec) + (end.tv_nsec - start.tv_nsec) / 1e9;
             total_time += time_taken;
         }
 
-        printf("Тест %-2d (%s + %s = %s): %.10f мс | Решений: %lld\n",
+        printf("Тест %-2d (%s + %s = %s): Общее: %.6f с (%.4f мс) | Среднее: %.10f мс | Решений: %lld\n",
                t + 1, tests[t][0], tests[t][1], tests[t][2],
+               total_time, total_time * 1000,
                total_time * 1000 / RUNS, solutions_count);
 
+        fprintf(out, "=== Тест %d (%s + %s = %s) | Решений: %lld ===\n",
+                t + 1, tests[t][0], tests[t][1], tests[t][2], solutions_count);
+
         if (solutions_count > 0) {
-            run_algorithm(tests[t][0], tests[t][1], tests[t][2], true);
+            run_algorithm(tests[t][0], tests[t][1], tests[t][2], out);
         } else {
-            printf("Решений нет\n");
+            fprintf(out, "Решений нет\n");
         }
-        printf("\n");
+        fprintf(out, "\n");
     }
 
+    fclose(out);
     return 0;
 }
