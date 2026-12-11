@@ -168,7 +168,7 @@ int main(void) {
 
     clock_gettime(CLOCK_MONOTONIC, &end);
     double time_taken = (end.tv_sec - start.tv_sec) + (end.tv_nsec - start.tv_nsec) / 1e9;
-    printf("Время выполнения: %f секунд\n", time_taken);
+    printf("Время выполнения: %f милисекунд\n", time_taken);
 
     return 0;
 }

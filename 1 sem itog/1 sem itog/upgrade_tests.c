@@ -174,10 +174,11 @@ int main(void) {
         {"SEND", "MORE", "MONEY"},
         {"ABC", "DEF", "GHIJ"},
         {"ABCD", "EFGH", "IJKLM"},
-        {"ABCDE", "FGHIJ", "KLMNO"}
+        {"ABCDE", "FGHIJ", "KLMNO"},
+        {"MNOPQRSTUVWXYZABCDE", "FGHIJKLMNOPQRSTUV", "WXYZABCDEFGHIJKLMNO"}
     };
 
-    FILE *out = fopen("solutions.txt", "w");
+    FILE *out = fopen("/Users/vlerdd/prog/solutions.txt", "w");
     if (out == NULL) {
         perror("Ошибка открытия файла");
         return 1;
